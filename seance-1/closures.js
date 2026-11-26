@@ -7,24 +7,65 @@ import { verifier, bilan } from "../outils/verifier.js";
 // ---------- Étape 1 : le générateur de numéros ----------
 // Renvoie une fonction qui renvoie depart + 1, puis depart + 2, etc.
 function creerGenerateurDeNumeros(depart) {
-  // À compléter
+  return () => {
+    depart += 1;
+    return depart;
+  };
 }
 
 // ---------- Étape 2 : la fabrique de remises ----------
 // Renvoie une fonction (prix) => prix remisé, arrondi à l'entier (Math.round)
 function creerRemise(pourcentage) {
-  // À compléter
+  return (prix) => {
+    return Math.round(prix - (prix * pourcentage) / 100);
+  };
 }
 
 // ---------- Étape 3 : le panier aux données privées ----------
 // Renvoie un objet { ajouter, retirer, total, contenu } (voir le tableau du support)
 function creerPanier() {
-  // À compléter
+  let panier = [];
+
+  return {
+    ajouter(platId, quantite) {
+      const article = panier.find((val) => val.platId === platId);
+      if (article) {
+        article.quantite += quantite;
+      } else {
+        panier.push({ platId, quantite });
+      }
+    },
+
+    retirer(platId) {
+      panier = panier.filter((val) => val.platId !== platId);
+    },
+
+    total(carte) {
+      return panier.reduce((acc, val) => {
+        const plat = carte.find((plat) => plat.id === val.platId);
+        return acc + (plat.prix * val.quantite)
+      }, 0)
+    },
+
+    contenu() {
+      return panier.map((val) => val);
+    },
+  };
 }
 
 // ---------- Étape 4 (pour aller plus loin) : une seule fois ----------
 function uneSeuleFois(fonction) {
-  // À compléter
+  let appelerUneFois = false;
+  let res;
+
+  return (id) => {
+    if (!appelerUneFois) {
+      res = fonction(id);
+      appelerUneFois = true;
+    }
+
+    return res;
+  };
 }
 
 // ---------- Vérifications : ne pas modifier ----------
@@ -45,9 +86,21 @@ const numeros = essayer(() => {
 verifier("deux générateurs indépendants", numeros, [101, 102, 501, 103]);
 
 console.log("\nÉtape 2 – remises");
-verifier("remise de 10 % sur 3000", essayer(() => creerRemise(10)(3000)), 2700);
-verifier("remise de 15 % sur 2500, arrondie", essayer(() => creerRemise(15)(2500)), 2125);
-verifier("remise de 15 % sur 700, arrondie", essayer(() => creerRemise(15)(700)), 595);
+verifier(
+  "remise de 10 % sur 3000",
+  essayer(() => creerRemise(10)(3000)),
+  2700,
+);
+verifier(
+  "remise de 15 % sur 2500, arrondie",
+  essayer(() => creerRemise(15)(2500)),
+  2125,
+);
+verifier(
+  "remise de 15 % sur 700, arrondie",
+  essayer(() => creerRemise(15)(700)),
+  595,
+);
 
 console.log("\nÉtape 3 – panier");
 const resultatPanier = essayer(() => {
@@ -59,28 +112,51 @@ const resultatPanier = essayer(() => {
   const totalAvant = panier.total(plats);
   panier.contenu().push({ platId: "P03", quantite: 10 }); // tentative de triche
   panier.retirer("B01");
-  return { apresAjouts, totalAvant, final: panier.contenu(), totalFinal: panier.total(plats), prive: panier.lignes };
+  return {
+    apresAjouts,
+    totalAvant,
+    final: panier.contenu(),
+    totalFinal: panier.total(plats),
+    prive: panier.lignes,
+  };
 });
-verifier("ajouter regroupe les quantités", resultatPanier.apresAjouts, [{ platId: "P01", quantite: 3 }, { platId: "B01", quantite: 1 }]);
+verifier("ajouter regroupe les quantités", resultatPanier.apresAjouts, [
+  { platId: "P01", quantite: 3 },
+  { platId: "B01", quantite: 1 },
+]);
 verifier("total : 3 Garba + 1 Bissap", resultatPanier.totalAvant, 3500);
-verifier("retirer et protection de la liste", resultatPanier.final, [{ platId: "P01", quantite: 3 }]);
+verifier("retirer et protection de la liste", resultatPanier.final, [
+  { platId: "P01", quantite: 3 },
+]);
 verifier("total final", resultatPanier.totalFinal, 3000);
-verifier("la liste n'est pas accessible de l'extérieur", resultatPanier.prive, undefined);
-verifier("deux paniers indépendants", essayer(() => {
-  const a = creerPanier();
-  const b = creerPanier();
-  a.ajouter("P01", 1);
-  return b.contenu();
-}), []);
+verifier(
+  "la liste n'est pas accessible de l'extérieur",
+  resultatPanier.prive,
+  undefined,
+);
+verifier(
+  "deux paniers indépendants",
+  essayer(() => {
+    const a = creerPanier();
+    const b = creerPanier();
+    a.ajouter("P01", 1);
+    return b.contenu();
+  }),
+  [],
+);
 
 console.log("\nÉtape 4 – une seule fois");
-verifier("la fonction n'est appelée qu'une fois", essayer(() => {
-  let appels = 0;
-  const envoyer = uneSeuleFois((id) => {
-    appels++;
-    return `commande ${id} envoyée`;
-  });
-  return [envoyer(7), envoyer(8), appels];
-}), ["commande 7 envoyée", "commande 7 envoyée", 1]);
+verifier(
+  "la fonction n'est appelée qu'une fois",
+  essayer(() => {
+    let appels = 0;
+    const envoyer = uneSeuleFois((id) => {
+      appels++;
+      return `commande ${id} envoyée`;
+    });
+    return [envoyer(7), envoyer(8), appels];
+  }),
+  ["commande 7 envoyée", "commande 7 envoyée", 1],
+);
 
 bilan();
