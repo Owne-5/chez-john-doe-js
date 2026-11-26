@@ -9,51 +9,62 @@ import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. Le tableau des noms des plats (map)
 function nomsDesPlats(liste) {
-  return null;
+  return liste.map((val) => val.nom);
 }
 
 // 2. Seulement les plats disponibles (filter)
 function platsDisponibles(liste) {
-  return null;
+  return liste.filter((val) => val.disponible === true);
 }
 
 // 3. Le plat qui a cet id, ou undefined (find)
 function trouverPlat(liste, id) {
-  return null;
+  return liste.find((val) => val.id === id);
 }
 
 // 4. Les NOMS des boissons (filter puis map)
 function boissons(liste) {
-  return null;
+  return liste.filter((val) => val.categorie === "boisson").map((val) => val.nom);
 }
 
 // 5. true s'il y a au moins un plat épicé (some)
 function ilYaDesPlatsEpices(liste) {
-  return null;
+  return liste.some((val) => val.epice === true);
 }
 
 // ---------- Étape 2 : calculer avec reduce ----------
 
 // 6. La somme des prix
 function prixTotal(liste) {
-  return null;
+  return liste.reduce((acc, val) => acc + val.prix, 0);
 }
 
 // 7. Un objet qui compte les plats par catégorie : { plat: 6, entree: 2, ... }
 function nombreParCategorie(liste) {
-  return null;
+  return {
+    plat: liste.filter((val) => val.categorie === "plat").length,
+    entree: liste.filter((val) => val.categorie === "entree").length,
+    boisson: liste.filter((val) => val.categorie === "boisson").length,
+    dessert: liste.filter((val) => val.categorie === "dessert").length,
+  };
 }
 
 // ---------- Étape 3 : vos fonctions qui prennent un rappel ----------
 
 // 8. Une COPIE de la liste, triée selon critere (du plus petit au plus grand)
 function trierPar(liste, critere) {
-  return null;
+  return [...liste].sort((a, b) => critere(a) - critere(b));
 }
 
 // 9. Le nombre d'éléments pour lesquels condition renvoie true (avec for…of, sans filter)
 function compterSi(liste, condition) {
-  return null;
+  const nListe = []
+  for(let plat of liste){
+    if (condition(plat)){
+      nListe.push(plat)
+    }
+  }
+  return nListe.length;
 }
 
 // ---------- Vérifications : ne pas modifier ----------
