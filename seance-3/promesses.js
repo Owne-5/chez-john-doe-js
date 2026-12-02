@@ -20,26 +20,46 @@ function preparerPlat(nom, ms) {
 // affichez le message ou « Erreur : … », puis « Ticket fermé ».
 // N'oubliez pas de RENVOYER la chaîne de promesses (return preparerPlat(...)...).
 function etape1(nom) {
-  // À compléter
+  return preparerPlat(nom, 1000)
+    .then((message) => console.log(message))
+    .catch((erreur) => console.log(`Erreur: ${erreur.message}`))
+    .finally(() => console.log("Ticket fermé"));
 }
 
 // ---------- Étape 2 : async / await ----------
 // Salade d'avocat (500 ms), puis Kedjenou de poulet (1000 ms), puis Dêguê (300 ms),
 // l'un APRÈS l'autre. Affichez chaque message. Renvoyez la durée totale en ms.
 async function servirMenu() {
-  // À compléter
+  const debut = Date.now();
+  console.log(await preparerPlat("Salade d'avocat", 500));
+  console.log(await preparerPlat("Kedjenou de poulet", 1000));
+  console.log(await preparerPlat("Dêguê", 300));
+  return Date.now() - debut;
 }
 
 // ---------- Étape 3 : les erreurs ----------
 // Essaie de préparer « nom » (300 ms). En cas d'erreur : affiche l'erreur et prépare un Garba (300 ms).
 // Renvoie toujours un message. Affiche « Ticket fermé » dans tous les cas.
 async function servirAvecSecours(nom) {
-  // À compléter
+  try {
+    return await preparerPlat(nom, 300);
+  } catch (erreur) {
+    console.log(`Erreur: ${erreur}`);
+    return preparerPlat("Garba", 300);
+  } finally {
+    console.log("Ticket fermé")
+  }
 }
 
 // Lance l'erreur "Commande vide" si commande.lignes est vide ; renvoie "Commande valide" sinon.
 async function verifierCommande(commande) {
-  // À compléter
+  return new Promise((resolve, reject) => {
+    if (commande.lignes.length === 0) {
+        reject(new Error("Commande vide"))
+        return;
+    }
+    resolve("Commande valide");
+  })
 }
 
 // ---------- Exécution et vérifications : ne pas modifier ----------
@@ -50,12 +70,28 @@ await pause(100);
 
 console.log("\nÉtape 2");
 const duree = await servirMenu();
-verifier("servirMenu dure environ 1800 ms", typeof duree === "number" && duree >= 1750 && duree < 2100, true);
+verifier(
+  "servirMenu dure environ 1800 ms",
+  typeof duree === "number" && duree >= 1750 && duree < 2100,
+  true,
+);
 
 console.log("\nÉtape 3");
-verifier("servirAvecSecours(Alloco poisson)", await servirAvecSecours("Alloco poisson"), "Alloco poisson prêt");
-verifier("servirAvecSecours(Foutou) sert un Garba", await servirAvecSecours("Foutou sauce graine"), "Garba prêt");
-verifier("commande valide", await verifierCommande({ lignes: [{ platId: "P01", quantite: 1 }] }), "Commande valide");
+verifier(
+  "servirAvecSecours(Alloco poisson)",
+  await servirAvecSecours("Alloco poisson"),
+  "Alloco poisson prêt",
+);
+verifier(
+  "servirAvecSecours(Foutou) sert un Garba",
+  await servirAvecSecours("Foutou sauce graine"),
+  "Garba prêt",
+);
+verifier(
+  "commande valide",
+  await verifierCommande({ lignes: [{ platId: "P01", quantite: 1 }] }),
+  "Commande valide",
+);
 const resultat = await verifierCommande({ lignes: [] }).then(
   () => "pas d'erreur",
   (erreur) => erreur.message,
