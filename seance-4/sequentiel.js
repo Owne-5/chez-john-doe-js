@@ -11,7 +11,7 @@ async function stocksSequentiels(liste) {
   let t = [];
   for (const el of liste) {
     const plat = await obtenirJSON(`${API}/stock/${el.id}`);
-    t.push(stock);
+    t.push(plat);
   }
   return t
 }
