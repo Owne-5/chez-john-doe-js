@@ -24,7 +24,7 @@
 
 | Taille des lots | Duree   | Nbr max de requêtes |
 | --------------- | ------- | ------------------- |
-| 1               | 9906 ms | 1 requêtes          |
-| 4               | 2471 ms | 4 requêtes          |
-| 6               | 1642 ms | 6 requêtes          |
-| 12              | 835 ms  | 12 requêtes         |
+| 1               | 9906 ms | 12 requêtes         |
+| 4               | 2471 ms | 3 requêtes          |
+| 6               | 1642 ms | 2 requêtes          |
+| 12              | 835 ms  | 1 requêtes          |
