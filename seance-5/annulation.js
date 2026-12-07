@@ -9,24 +9,61 @@ import { verifier } from "../outils/verifier.js";
 // Demande /api/lent?ms=<ms> et annule au bout de <annulerApres> ms.
 // Renvoie les données, ou "annulée". Toute autre erreur est relancée.
 async function lireAvecAnnulation(ms, annulerApres) {
-  // À compléter
+  const controleur = new AbortController();
+  const timer = setTimeout(() => controleur.abort(), annulerApres);
+
+  try {
+    const reponse = await obtenirJSON(`${API}/lent?ms=${ms}`, {
+      signal: controleur.signal,
+    });
+    return reponse;
+  } catch (erreur) {
+    if (erreur.name == "AbortError") return "annulée";
+    else throw erreur;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ---------- Étape 2 ----------
 // Comme pause(ms), mais annulable par un signal. N'oubliez pas les DEUX nettoyages.
 function pauseAnnulable(ms, { signal } = {}) {
-  // À compléter
+  return new Promise((res, rej) => {
+    if (signal?.aborted) return rej(signal.reason);
+
+    const quandAnnule = () => {
+      clearTimeout(minuteur);
+      rej(signal.reason);
+    };
+
+    const minuteur = setTimeout(() => {
+      signal?.removeEventListener("abort", quandAnnule);
+      res();
+    }, ms);
+
+    signal?.addEventListener("abort", quandAnnule, {once: true});
+  });
 }
 
 // Affiche secondes, secondes - 1, … 1, puis « Partez ! », une ligne par seconde.
 async function compteARebours(secondes, { signal } = {}) {
-  // À compléter
+  for(let s = secondes; s > 0; s--) {
+    console.log(`${s}`);
+    await pauseAnnulable(1000, { signal });
+  }
+  console.log("Partez !");
 }
 
 // ---------- Exécution : ne pas modifier ----------
 console.log("\nÉtape 1");
-verifier("requête de 3 s annulée après 1 s", await lireAvecAnnulation(3000, 1000), "annulée");
-verifier("requête de 0,5 s, pas annulée", await lireAvecAnnulation(500, 1000), { message: "Réponse après 500 ms" });
+verifier(
+  "requête de 3 s annulée après 1 s",
+  await lireAvecAnnulation(3000, 1000),
+  "annulée",
+);
+verifier("requête de 0,5 s, pas annulée", await lireAvecAnnulation(500, 1000), {
+  message: "Réponse après 500 ms",
+});
 
 console.log("\nÉtape 2 – compte à rebours annulé au bout de 2,5 s");
 const controleur = new AbortController();
@@ -38,4 +75,8 @@ try {
 } catch (erreur) {
   console.log(`  ${erreur.name} après ${Date.now() - debut} ms`);
 }
-process.on("exit", () => console.log(`\nProgramme terminé ${Date.now() - debut} ms après le début du compte à rebours (attendu : environ 2500 ms).`));
+process.on("exit", () =>
+  console.log(
+    `\nProgramme terminé ${Date.now() - debut} ms après le début du compte à rebours (attendu : environ 2500 ms).`,
+  ),
+);
